@@ -19,7 +19,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
 
     steps:
       - name: Check out the repository
@@ -60,23 +60,29 @@ jobs:
           yes | "$SM" --licenses > /dev/null 2>&1 || true
           "$SM" --install "platforms;android-37.1" "build-tools;37.0.0" > /dev/null 2>&1 ||
             "$SM" --install "platforms;android-37.1" "build-tools;37.0.0"
+          # The native llama.cpp build needs the NDK and CMake pinned in agent/build.gradle.kts.
+          "$SM" --install "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null 2>&1 ||
+            "$SM" --install "ndk;28.2.13676358" "cmake;3.22.1"
           ls "$SDK/platforms"
           ls "$SDK/build-tools"
+          ls "$SDK/ndk"
+          ls "$SDK/cmake"
 
       - name: Set up Gradle with caching
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build the debug APK
+      - name: Build the debug APK with the native llama.cpp engine
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon :agent:assembleDebug --console=plain
+          ./gradlew --no-daemon :agent:assembleDebug -PwithLlama=true --console=plain
+          ls -l agent/build/outputs/apk/debug/
 
       - name: Publish the APK as a release asset
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Cloak Agent debug build ${{ github.run_number }}
-          body: Debug APK from commit ${{ github.sha }}. Fake engine, no native model.
+          body: Debug APK from commit ${{ github.sha }}. Includes the native llama.cpp engine (arm64-v8a), so a GGUF model can run.
           files: agent/build/outputs/apk/debug/agent-debug.apk
           fail_on_unmatched_files: true
 
