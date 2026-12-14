@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       source_url:
-        description: Optional tarball with the project source (first run only)
+        description: Optional tarball that replaces the project source in this repo
         required: false
-        default: https://tmpfiles.org/dl/1797215304.2c05477f4ae6a194/wQASSxPkSBrV/cloak-src.tar.gz
+        default: ""
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
         env:
           SOURCE_URL: ${{ inputs.source_url }}
         run: |
-          if [ -n "$SOURCE_URL" ] && [ ! -f settings.gradle.kts ]; then
+          if [ -n "$SOURCE_URL" ]; then
             curl -fsSL "$SOURCE_URL" -o /tmp/src.tar.gz
             tar xzf /tmp/src.tar.gz -C . --exclude='.github/*'
             rm -f /tmp/src.tar.gz
@@ -60,7 +60,7 @@ jobs:
           yes | "$SM" --licenses > /dev/null 2>&1 || true
           "$SM" --install "platforms;android-37.1" "build-tools;37.0.0" > /dev/null 2>&1 ||
             "$SM" --install "platforms;android-37.1" "build-tools;37.0.0"
-          # The native llama.cpp build needs the NDK and CMake pinned in agent/build.gradle.kts.
+          # Native llama.cpp build needs the NDK and CMake that agent/build.gradle.kts pins.
           "$SM" --install "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null 2>&1 ||
             "$SM" --install "ndk;28.2.13676358" "cmake;3.22.1"
           ls "$SDK/platforms"
@@ -82,7 +82,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: Cloak Agent debug build ${{ github.run_number }}
-          body: Debug APK from commit ${{ github.sha }}. Includes the native llama.cpp engine (arm64-v8a), so a GGUF model can run.
+          body: Debug APK from commit ${{ github.sha }}. Includes the native llama.cpp engine (arm64-v8a) and the in-app model download.
           files: agent/build/outputs/apk/debug/agent-debug.apk
           fail_on_unmatched_files: true
 
