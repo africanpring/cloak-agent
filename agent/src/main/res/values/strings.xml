@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cloak Agent</string>
+    <string name="app_tagline">On-device agent</string>
+    <string name="accessibility_service_label">Cloak Agent screen control</string>
+    <string name="accessibility_service_summary">Lets the agent read the current screen and tap, scroll or type after you give approval.</string>
+    <string name="accessibility_service_description">Cloak Agent uses this service to read the screen you are on, so it can click, scroll and type for you. It only acts when you ask it to run a task, it stops when you turn off screen control, and every action is logged on the phone.</string>
+</resources>

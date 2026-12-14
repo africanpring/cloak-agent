@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Shared copies of granted-folder files, made just before the share sheet. -->
+    <cache-path
+        name="share"
+        path="share/" />
+    <!-- Screenshots stay private; no path is exposed for them. -->
+</paths>

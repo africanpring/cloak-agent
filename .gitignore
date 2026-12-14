@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Built APKs and bundles
+*.apk
+*.aab
+
+# Android Studio
+.idea/
+*.iml
+*.hprof
+
+# Keystores and secrets
+*.jks
+*.keystore
+keystore.properties
+
+# OS
+.DS_Store
+
+# llama.cpp sources for the optional native build (fetchLlamaCpp)
+agent/src/main/cpp/llama.cpp/
