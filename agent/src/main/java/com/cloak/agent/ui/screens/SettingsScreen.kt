@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -29,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.cloak.agent.ai.EngineSelector
+import com.cloak.agent.ai.model.ModelCatalog
+import com.cloak.agent.ai.model.ModelDownloader
 import com.cloak.agent.ai.model.ModelFile
 import com.cloak.agent.ai.model.ModelLimits
 import com.cloak.agent.data.local.entity.AgentConfigEntity
@@ -47,6 +50,9 @@ fun SettingsScreen(
     onDeleteModel: (String) -> Unit,
     onSelectEngine: (String) -> Unit,
     onSaveGeneration: (Double, Double, Int, Int) -> Unit,
+    downloadState: ModelDownloader.State,
+    onDownloadModel: (String) -> Unit,
+    onCancelDownload: () -> Unit,
 ) {
     var maxStepsText by remember(config?.maxSteps) { mutableStateOf(config?.maxSteps?.toString() ?: "") }
     var temperatureText by remember(config?.temperature) { mutableStateOf(config?.temperature?.toString() ?: "0.2") }
@@ -101,8 +107,9 @@ fun SettingsScreen(
                 ) { Text("Import a .gguf model") }
 
                 Text(
-                    text = "The app copies the file you pick into its private storage. It never " +
-                        "downloads a model. The size limit is ${ModelLimits.formatSize(ModelLimits.MAX_BYTES)}.",
+                    text = "The app copies the file you pick into its private storage. You can also " +
+                        "download a model below. The size limit is " +
+                        "${ModelLimits.formatSize(ModelLimits.MAX_BYTES)}.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -131,6 +138,78 @@ fun SettingsScreen(
                             active = config?.modelPath == model.path,
                             onActivate = { onActivateModel(model.path) },
                             onDelete = { onDeleteModel(model.path) },
+                        )
+                    }
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                SectionTitle("Download a model")
+                Text(
+                    text = "The app downloads one file from Hugging Face. It checks the size and " +
+                        "the SHA-256 value before it uses the file. A stopped download continues " +
+                        "from the same place next time.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+
+                ModelCatalog.entries.forEach { entry ->
+                    val downloaded = models.any { it.fileName == entry.fileName }
+                    val busy = downloadState.running && downloadState.entryId == entry.id
+                    Column(modifier = Modifier.padding(top = 12.dp)) {
+                        Text(
+                            text = entry.displayName + if (downloaded) "  · downloaded" else "",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = "${entry.sizeLabel} · Q4_K_M · ${entry.fileName}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = entry.note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(
+                            modifier = Modifier.padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Button(
+                                onClick = { onDownloadModel(entry.id) },
+                                enabled = !downloadState.running,
+                            ) { Text(if (downloaded) "Download again" else "Download") }
+                            if (busy) {
+                                TextButton(onClick = onCancelDownload) { Text("Stop") }
+                            }
+                        }
+                    }
+                }
+
+                if (downloadState.entryId != null) {
+                    LinearProgressIndicator(
+                        progress = { downloadState.percent / 100f },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                    Text(
+                        text = "${downloadState.percent}% · " +
+                            "${ModelLimits.formatSize(downloadState.bytesDone)} of " +
+                            "${ModelLimits.formatSize(downloadState.totalBytes)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    downloadState.message?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 4.dp),
                         )
                     }
                 }

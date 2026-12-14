@@ -80,13 +80,20 @@ may need small API fixes.
 
 ## Get a GGUF model
 
+**Download in the app.** Settings → **Download a model** has two Qwen2.5 instruct
+models (1.5B and 3B, Q4_K_M). The app downloads the file from Hugging Face into
+`files/models/`, checks its size and SHA-256, and makes it the active model. A
+stopped download continues from the same place next time.
+
+**Import a file.** You can still bring your own file:
+
 1. On a computer, download one `.gguf` file from a GGUF publisher (for example
    Hugging Face). Recommended for an 8 GB phone: **1B–3B parameters, Q4_K_M,
    instruct-tuned** (Llama 3.2 1B/3B Instruct, Qwen2.5 1.5B/3B Instruct, Gemma 2
    2B, Phi-3.5-mini).
 2. Copy the file to the phone (USB, download folder, anything).
 3. In the app: Settings → **Import a .gguf model**, pick the file, then **Use**.
-   The app copies it to `files/models/`. It never downloads a model.
+   The app copies it to `files/models/`.
 
 Size rules: files over **4 GB** are refused, files over **3 GB** warn. Memory
 use is roughly file size × 1.3 plus 200–400 MB. A 3B Q4_K_M is about 2 GB, so a
@@ -130,12 +137,14 @@ Declared in `AndroidManifest.xml`:
 
 | Permission | Why |
 |---|---|
+| `INTERNET` | model download from the list in Settings |
 | `ACCESS_NETWORK_STATE` | `get_network_status` tool |
 | `ACCESS_WIFI_STATE` | Wi-Fi transport details for the network tool (SSID is never read) |
 | `com.cloak.agent.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | added by AndroidX for its own internal receivers; normal and harmless |
 
-That is the whole list. No internet, no storage, no foreground service, no
-notification, no overlay, no wake lock. Files come only from SAF folder grants.
+That is the whole list. No storage, no foreground service, no notification, no
+overlay, no wake lock. The network is used only to download a model from the
+short list in Settings. Files come only from SAF folder grants.
 Accessibility is a user-enabled service, not a runtime permission. The debug APK
 is marked debuggable by the debug build type; a release build is not. `allowBackup`
 is `false`. Every component that is not the launcher is `exported="false"`.

@@ -3,11 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-      Small permission list, checked against the code in phase 6. The agent loop
-      needs no network and no storage permission: files come from SAF folder
-      grants, and models are imported by the user. Each tool also checks its app
-      level permission before it runs.
+      Small permission list. The agent loop needs no network and no storage
+      permission: files come from SAF folder grants. Network is used only to
+      download a model from the short list in Settings. Each tool also checks
+      its app level permission before it runs.
     -->
+
+    <!-- Model download from the list in Settings. Nothing else uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Device information tool: network state. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

@@ -9,6 +9,7 @@ import com.cloak.agent.ai.llama.LlamaCppEngine
 import com.cloak.agent.ai.llama.LlamaNative
 import com.cloak.agent.ai.llama.LlamaSettings
 import com.cloak.agent.ai.HeuristicTokenCounter
+import com.cloak.agent.ai.model.ModelDownloader
 import com.cloak.agent.ai.model.ModelStore
 import com.cloak.agent.memory.ConversationHistory
 import com.cloak.agent.memory.MemoryBlock
@@ -151,6 +152,10 @@ class AppContainer(private val context: Context) {
 
     val modelStore: ModelStore by lazy {
         ModelStore(context.applicationContext, database.agentConfigDao())
+    }
+
+    val modelDownloader: ModelDownloader by lazy {
+        ModelDownloader(context.applicationContext)
     }
 
     val fakeEngine: FakeLocalAiEngine by lazy { FakeLocalAiEngine() }

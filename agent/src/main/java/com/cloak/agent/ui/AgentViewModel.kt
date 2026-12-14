@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.cloak.agent.ai.EngineSelector
 import com.cloak.agent.ai.llama.LlamaNative
 import com.cloak.agent.ai.model.ImportResult
+import com.cloak.agent.ai.model.ModelCatalog
+import com.cloak.agent.ai.model.ModelDownloader
 import com.cloak.agent.ai.model.ModelFile
 import com.cloak.agent.data.local.entity.AgentConfigEntity
 import com.cloak.agent.data.local.entity.BlockedAppEntity
@@ -88,6 +90,8 @@ class AgentViewModel(private val container: AppContainer) : ViewModel() {
 
     private val _modelMessage = MutableStateFlow<String?>(null)
     val modelMessage: StateFlow<String?> = _modelMessage.asStateFlow()
+
+    val downloadState: StateFlow<ModelDownloader.State> = container.modelDownloader.state
 
     val memories: StateFlow<List<MemoryItem>> = container.memoryRepository.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -250,6 +254,29 @@ class AgentViewModel(private val container: AppContainer) : ViewModel() {
                 is ImportResult.Failed -> _modelMessage.value = result.reason
             }
         }
+    }
+
+    /** Downloads a model from the catalog, then makes it the active model. */
+    fun downloadModel(entryId: String) {
+        val entry = ModelCatalog.byId(entryId) ?: return
+        if (downloadState.value.running) return
+        viewModelScope.launch {
+            val result = container.modelDownloader.download(entry)
+            _modelMessage.value = result.message
+            if (result.status == ModelDownloader.Status.DONE) {
+                val downloaded = container.modelStore.list()
+                    .firstOrNull { it.fileName == entry.fileName }
+                if (downloaded != null) {
+                    container.modelStore.setActive(downloaded)
+                    if (nativeAvailable) container.modelStore.setEngine(EngineSelector.LLAMA_ID)
+                }
+                _models.value = container.modelStore.list()
+            }
+        }
+    }
+
+    fun cancelModelDownload() {
+        container.modelDownloader.cancel()
     }
 
     fun activateModel(path: String) {

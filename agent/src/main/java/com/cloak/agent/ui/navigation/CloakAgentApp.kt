@@ -63,6 +63,7 @@ fun CloakAgentApp(container: AppContainer) {
     val blockedMessage by viewModel.blockedMessage.collectAsStateWithLifecycle()
     val models by viewModel.models.collectAsStateWithLifecycle()
     val modelMessage by viewModel.modelMessage.collectAsStateWithLifecycle()
+    val downloadState by viewModel.downloadState.collectAsStateWithLifecycle()
     val activeConversationId by viewModel.activeConversationId.collectAsStateWithLifecycle()
     val memories by viewModel.memories.collectAsStateWithLifecycle()
     val pendingMemories by viewModel.pendingMemories.collectAsStateWithLifecycle()
@@ -174,6 +175,9 @@ fun CloakAgentApp(container: AppContainer) {
                     onDeleteModel = viewModel::deleteModel,
                     onSelectEngine = viewModel::setEngine,
                     onSaveGeneration = viewModel::saveGenerationSettings,
+                    downloadState = downloadState,
+                    onDownloadModel = viewModel::downloadModel,
+                    onCancelDownload = viewModel::cancelModelDownload,
                 )
             }
         }
